@@ -1610,6 +1610,142 @@ body.dark .gmaps-fab:hover,
   white-space: nowrap;
 }
 
+.gmaps-legs-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.gmaps-legs-wrap .gmaps-legs {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.gmaps-leg-field {
+  position: relative;
+}
+
+.gmaps-leg-editable {
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #dadce0;
+  background: #f8f9fa;
+  cursor: text;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gmaps-leg-editable:hover {
+  background: #f1f3f4;
+}
+
+.gmaps-leg-editable.is-active {
+  background: #fff;
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.16);
+}
+
+.leg-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0.08rem 0 0;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #202124;
+  min-width: 0;
+}
+
+.leg-input::placeholder {
+  color: #80868b;
+  font-weight: 400;
+}
+
+.leg-clear-btn {
+  border: none;
+  background: transparent;
+  color: #5f6368;
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.leg-clear-btn:hover {
+  color: #202124;
+}
+
+.gmaps-spinner-sm {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.leg-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 40;
+  max-height: 220px;
+}
+
+.leg-suggest-note {
+  padding: 0.6rem 0.85rem;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.leg-gps-option {
+  color: #1a73e8 !important;
+  font-weight: 600;
+  border-bottom: 1px solid #eef0f2;
+}
+
+.leg-gps-icon {
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  line-height: 1.1;
+}
+
+.gmaps-pin-mini.origin {
+  background: #1a73e8;
+  border-radius: 50%;
+  transform: none;
+}
+
+.gmaps-swap-btn {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #dadce0;
+  background: #fff;
+  color: #3c4043;
+  font-size: 0.95rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.gmaps-swap-btn:hover:not(:disabled) {
+  background: #e8f0fe;
+  color: #1a73e8;
+  border-color: #1a73e8;
+}
+
+.gmaps-swap-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .planner-contact {
   display: flex;
   flex-direction: column;
