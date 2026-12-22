@@ -19,6 +19,16 @@ from app.utils.geo import haversine_m
 MAPBOX_GEOCODE_URL = "https://api.mapbox.com/geocoding/v5/mapbox.places"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OSRM_BASE = "https://router.project-osrm.org/route/v1"
+OSRM_MIRRORS = {
+    "driving": [
+        "https://router.project-osrm.org/route/v1/driving",
+        "https://routing.openstreetmap.de/routed-car/route/v1/driving",
+    ],
+    "foot": [
+        "https://router.project-osrm.org/route/v1/foot",
+        "https://routing.openstreetmap.de/routed-foot/route/v1/foot",
+    ],
+}
 USER_AGENT = "SafeRouteAcademicDemo/1.0 (student project)"
 
 # Prefer driving for Google Maps–like street paths; foot as backup profile.
@@ -436,6 +446,9 @@ def fetch_safer_routes(
         )
 
     if not routes:
+        routes = _corridor_fallback_routes(start_lat, start_lng, dest_lat, dest_lng)
+
+    if not routes:
         return {
             "routes": [],
             "recommended_route_id": None,
@@ -591,25 +604,61 @@ def _alternate_waypoints(
     return vias[:6]
 
 
+def _corridor_fallback_routes(
+    start_lat: float,
+    start_lng: float,
+    dest_lat: float,
+    dest_lng: float,
+) -> list[dict]:
+    """Direct corridor fallback if all external OSRM servers are rate-limited."""
+    dist_m = haversine_m(start_lat, start_lng, dest_lat, dest_lng)
+    steps = 12
+    direct_coords = [
+        [
+            round(start_lng + (dest_lng - start_lng) * (i / steps), 6),
+            round(start_lat + (dest_lat - start_lat) * (i / steps), 6),
+        ]
+        for i in range(steps + 1)
+    ]
+    return [
+        {
+            "label": "Direct corridor (offline fallback)",
+            "distance_m": round(dist_m, 1),
+            "duration_sec": int(dist_m / 8.0),
+            "coordinates": direct_coords,
+            "source": "corridor_fallback",
+            "profile": "driving",
+        }
+    ]
+
+
 def _osrm_route_points(
     points: list[tuple[float, float]],
     profile: str = "driving",
     alternatives: bool = False,
     label_prefix: str = "Route",
 ) -> list[dict]:
-    """points: list of (lng, lat) — real road geometry from OSRM."""
+    """points: list of (lng, lat) — real road geometry from OSRM with mirror fallback."""
     if len(points) < 2:
         return []
 
     coords = ";".join(f"{lng},{lat}" for lng, lat in points)
     alt_flag = "true" if alternatives else "false"
-    url = (
-        f"{OSRM_BASE}/{profile}/{coords}"
-        f"?overview=full&geometries=geojson&alternatives={alt_flag}&steps=false"
-        f"&continue_straight=false"
-    )
-    data = _http_get_json(url, timeout=20)
-    if not data or data.get("code") != "Ok":
+    bases = OSRM_MIRRORS.get(profile) or [f"{OSRM_BASE}/{profile}"]
+
+    data = None
+    for base in bases:
+        url = (
+            f"{base}/{coords}"
+            f"?overview=full&geometries=geojson&alternatives={alt_flag}&steps=false"
+            f"&continue_straight=false"
+        )
+        candidate = _http_get_json(url, timeout=12)
+        if candidate and candidate.get("code") == "Ok":
+            data = candidate
+            break
+
+    if not data:
         return []
 
     routes = []
